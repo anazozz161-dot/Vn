@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M A K Store | متجر المستقبل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff3b30;
+            --accent: #00c7be;
+            --bg: #080808;
+            --card: #1c1c1e;
+            --text: #ffffff;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg); color: var(--text); overflow-x: hidden; }
+
+        /* ========= Sidebar ========= */
+        .sidebar {
+            position: fixed; top: 0; right: -300px; width: 300px; height: 100vh;
+            background: rgba(28, 28, 30, 0.95); backdrop-filter: blur(20px);
+            z-index: 2000; transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1); padding: 40px 25px;
+            border-left: 1px solid var(--glass);
+        }
+        .sidebar.open { right: 0; }
+        .sidebar h2 { font-size: 30px; font-weight: 900; color: var(--text); margin-bottom: 40px; text-align: center; letter-spacing: 2px; }
+        .nav-link {
+            display: flex; align-items: center; gap: 15px; padding: 18px;
+            color: #ccc; text-decoration: none; border-radius: 15px; margin-bottom: 10px;
+            font-weight: 700; transition: 0.3s; cursor: pointer;
+        }
+        .nav-link:hover { background: var(--glass); color: white; transform: scale(1.05); }
+        .nav-link.active { background: var(--primary); color: white; }
+
+        /* ========= Main Content ========= */
+        .top-bar {
+            padding: 15px 25px; display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; background: var(--bg); z-index: 1000;
+        }
+        .logo-text { font-size: 22px; font-weight: 900; letter-spacing: 3px; }
+        
+        .search-container {
+            display: none; padding: 10px 25px; background: var(--bg);
+        }
+        .search-box {
+            background: var(--card); border-radius: 12px; display: flex; align-items: center;
+            padding: 10px 15px; width: 100%; border: 1px solid var(--glass);
+        }
+        .search-box input { background: none; border: none; color: white; padding: 5px; width: 100%; font-family: inherit; font-size: 15px; }
+
+        /* ========= Hero Slider (Banner) ========= */
+        .hero {
+            width: 92%; margin: 20px auto; height: 250px; border-radius: 25px;
+            background: linear-gradient(135deg, #ff3b30 0%, #000 100%);
+            display: flex; align-items: center; justify-content: center; position: relative;
+            box-shadow: 0 20px 40px rgba(255, 59, 48, 0.2); overflow: hidden;
+        }
+        .hero::before { content: "M A K"; position: absolute; font-size: 150px; font-weight: 900; opacity: 0.05; left: -20px; }
+        .hero-content { text-align: center; z-index: 2; width: 90%; }
+        .hero h2 { font-size: clamp(24px, 6vw, 35px); font-weight: 900; margin-bottom: 10px; }
+        .hero p { font-size: 16px; color: #f0f0f0; font-weight: 500; }
+
+        /* ========= Sections & Rows ========= */
+        .section-header { padding: 10px 5% 15px; display: flex; justify-content: space-between; align-items: center; }
+        .section-header h3 { font-size: 20px; font-weight: 900; }
+        .section-header span { color: var(--primary); font-weight: 800; cursor: pointer; font-size: 14px; }
+
+        .app-row {
+            display: flex; overflow-x: auto; gap: 20px; padding: 10px 5% 30px;
+            scrollbar-width: none; -ms-overflow-style: none;
+        }
+        .app-row::-webkit-scrollbar { display: none; }
+
+        /* ========= Modern App Card ========= */
+        .app-card {
+            min-width: 150px; max-width: 150px; cursor: pointer; transition: 0.4s;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+        }
+        .app-card:hover { transform: translateY(-5px); }
+        .app-img {
+            width: 150px; height: 150px; border-radius: 30px; object-fit: cover;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6); margin-bottom: 15px;
+            border: 1px solid #222; transition: 0.3s;
+        }
+        .app-name { font-size: 16px; font-weight: 800; margin-bottom: 4px; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: white; }
+        .app-info { font-size: 12px; color: #888; font-weight: 600; margin-bottom: 12px; }
+        
+        .install-btn {
+            background: #2c2c2e; color: #fff; border: none; padding: 8px 0;
+            border-radius: 20px; font-weight: 700; font-size: 14px; cursor: pointer; width: 90%;
+            transition: 0.3s; font-family: inherit;
+        }
+        .install-btn:hover { background: #444; }
+
+        /* ========= App Modal (Details) ========= */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 3000; display: none;
+            justify-content: center; align-items: flex-end; animation: fadeInUp 0.4s;
+        }
+        .modal-content {
+            width: 100%; max-width: 600px; background: var(--card);
+            border-top-left-radius: 30px; border-top-right-radius: 30px;
+            padding: 30px; max-height: 90vh; overflow-y: auto;
+        }
+        @keyframes fadeInUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        .modal-header { display: flex; gap: 20px; align-items: center; margin-bottom: 30px; }
+        .modal-icon { width: 100px; height: 100px; border-radius: 25px; object-fit: cover; }
+        .btn-main {
+            background: var(--primary); color: white; border: none; padding: 15px 30px;
+            border-radius: 15px; font-weight: 800; font-size: 16px; cursor: pointer; width: 100%;
+            box-shadow: 0 10px 20px rgba(255, 59, 48, 0.3); transition: 0.3s; font-family: inherit;
+        }
+        .btn-main:hover { transform: scale(1.02); background: #d32f2f; }
+        .btn-main:disabled { background: #555; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .screenshot-scroll { display: flex; gap: 15px; overflow-x: auto; margin: 25px 0; padding-bottom: 10px; }
+        .screenshot-scroll img { height: 200px; border-radius: 15px; border: 1px solid var(--glass); }
+
+        /* ========= Form & Progress Styles ========= */
+        .form-page { background: var(--card); padding: 30px; border-radius: 25px; margin: 20px; }
+        input[type="text"], textarea, select {
+            width: 100%; padding: 15px; margin-bottom: 15px; border-radius: 12px;
+            border: 1px solid var(--glass); background: #2c2c2e; color: white;
+            font-family: inherit; font-size: 15px;
+        }
+        .file-input { background: var(--glass); padding: 20px; border-radius: 15px; border: 2px dashed #444; text-align: center; margin-bottom: 20px; }
+        
+        /* Progress Bar */
+        .progress-container { display: none; margin-top: 20px; background: #111; padding: 15px; border-radius: 15px; border: 1px solid var(--glass); }
+        .progress-header { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: 700; font-size: 14px; }
+        .progress-track { width: 100%; background: #333; border-radius: 10px; height: 12px; overflow: hidden; }
+        .progress-fill { width: 0%; height: 100%; background: var(--primary); transition: width 0.4s ease; border-radius: 10px; }
+
+        /* ========= Back Button ========= */
+        .back-arrow {
+            background: none; border: none; color: white; font-size: 18px; font-weight: 800; 
+            cursor: pointer; padding: 15px 25px; display: inline-flex; align-items: center; 
+            gap: 8px; font-family: inherit; transition: 0.3s;
+        }
+        .back-arrow:hover { color: var(--primary); transform: translateX(5px); }
+
+        /* ========= Toast & Loader ========= */
+        #toast {
+            position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%);
+            background: white; color: black; padding: 15px 35px; border-radius: 50px;
+            font-weight: 800; z-index: 4000; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .loader { width: 50px; height: 50px; border: 5px solid var(--glass); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 50px auto; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .page { display: none; }
+        .page.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <h2>M A K</h2>
+        <div class="nav-link active" onclick="showPage('storePage')">🏠 الرئيسية</div>
+        <div class="nav-link" onclick="showPage('uploadPage')">🚀 نشر تطبيق</div>
+        <div class="nav-link" onclick="window.open('https://t.me/AllAM_TV74')">📢 قناة التليجرام</div>
+        <div class="nav-link" onclick="window.open('https://t.me/GISCIN')" style="color: gold;">⭐ تواصل VIP</div>
+    </div>
+
+    <div class="top-bar">
+        <div style="font-size: 22px; cursor: pointer; padding: 5px;" onclick="toggleSearch()">🔍</div>
+        <div class="logo-text">.M A K</div>
+        <div style="font-size: 28px; cursor: pointer; padding: 5px;" onclick="toggleSidebar()">≡</div>
+    </div>
+
+    <div class="search-container" id="searchContainer">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="ابحث عن تطبيقات M A K..." onkeyup="searchApps()">
+        </div>
+    </div>
+
+    <div id="storePage" class="page active">
+        <div class="hero">
+            <div class="hero-content">
+                <h2>أهلاً بك في متجر <span style="white-space: nowrap;">M A K</span></h2>
+                <p>تطبيقات حصرية ومدفوعة مجاناً</p>
+            </div>
+        </div>
+
+        <div id="storeContent">
+            <div class="loader"></div>
+        </div>
+    </div>
+
+    <div id="uploadPage" class="page">
+        <div>
+            <button class="back-arrow" onclick="showPage('storePage')">← رجوع</button>
+        </div>
+        <div class="form-page">
+            <h2 style="margin-bottom: 25px; text-align: center;">نشر في M A K</h2>
+            <form id="appForm">
+                <input type="text" id="appName" placeholder="اسم التطبيق" required>
+                <textarea id="appDesc" placeholder="وصف التطبيق بالكامل..."></textarea>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="appVersion" placeholder="الإصدار (مثال: 1.2.0)">
+                    <select id="appCategory">
+                        <option>تطبيقات مختارة</option>
+                        <option>ألعاب الأكشن</option>
+                        <option>أدوات وبرامج</option>
+                        <option>تطبيقات TV</option>
+                    </select>
+                </div>
+                <input type="text" id="appDev" placeholder="المطور (M A K)">
+                
+                <div class="file-input">
+                    <p>🖼️ أيقونة التطبيق</p>
+                    <input type="file" id="iconFile" accept="image/*" required>
+                </div>
+                
+                <div class="file-input">
+                    <p>📱 لقطات شاشة (Screenshots)</p>
+                    <input type="file" id="screenshotFiles" accept="image/*" multiple>
+                </div>
+
+                <div class="file-input" style="border-color: var(--primary);">
+                    <p>📁 ملف التطبيق (APK)</p>
+                    <input type="file" id="appFile" required>
+                </div>
+
+                <button type="button" class="btn-main" id="uploadBtn" onclick="handleUpload()">نشر التطبيق الآن</button>
+                
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-header">
+                        <span id="progressStatus">جاري تجهيز الملفات...</span>
+                        <span id="progressText">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressBar"></div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="appModal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="back-arrow" style="padding: 0; margin-bottom: 15px;" onclick="document.getElementById('appModal').style.display='none'">← رجوع</button>
+            
+            <div class="modal-header">
+                <img id="modalIcon" src="" class="modal-icon">
+                <div>
+                    <h2 id="modalName"></h2>
+                    <p id="modalDev" style="color: #888; font-size: 14px;"></p>
+                </div>
+            </div>
+            <p id="modalDesc" style="line-height: 1.6; color: #ccc; margin-bottom: 20px;"></p>
+            <div class="screenshot-scroll" id="modalScreens"></div>
+            <button id="modalDownload" class="btn-main">تحميل مباشر</button>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // *** تم وضع الرابط الجديد والنهائي الخاص بك هنا ***
+        const API_URL = "https://script.google.com/macros/s/AKfycbyln7qWnuORvsButDvRx5wNKGEHIuFn7mjxXLpwjJzaZDMjUjr1BDE39Y2YFT3jYY7WBg/exec";
+        
+        let allData = [];
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+        
+        function toggleSearch() {
+            const searchBox = document.getElementById('searchContainer');
+            searchBox.style.display = searchBox.style.display === 'block' ? 'none' : 'block';
+            if(searchBox.style.display === 'block') document.getElementById('searchInput').focus();
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            if(event && event.currentTarget.classList.contains('nav-link')) event.currentTarget.classList.add('active');
+            if(id === 'storePage') loadStore();
+            if(document.getElementById('sidebar').classList.contains('open')) toggleSidebar();
+        }
+
+        function showToast(msg) {
+            let t = document.getElementById('toast'); t.innerText = msg;
+            t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3000);
+        }
+
+        function fixUrl(url) {
+            if(!url) return "";
+            let id = url.match(/id=([^&]+)/) || url.match(/\/d\/([^/]+)/);
+            return id ? `https://drive.google.com/thumbnail?id=${id[1]}&sz=w600` : url;
+        }
+
+        async function loadStore() {
+            const cachedData = sessionStorage.getItem('mak_store_data');
+            if(cachedData) {
+                allData = JSON.parse(cachedData);
+                renderStore(allData);
+            }
+
+            try {
+                const res = await fetch(API_URL);
+                const fetchedData = await res.json();
+                allData = fetchedData;
+                sessionStorage.setItem('mak_store_data', JSON.stringify(allData));
+                renderStore(allData);
+            } catch(e) {
+                if(!cachedData) {
+                    document.getElementById('storeContent').innerHTML = '<p style="text-align:center; color:red; padding:20px;">حدث خطأ في الاتصال. يرجى التأكد من الانترنت.</p>';
+                }
+            }
+        }
+
+        function renderStore(data) {
+            const content = document.getElementById('storeContent');
+            content.innerHTML = "";
+            
+            const sections = ["تطبيقات مختارة", "ألعاب الأكشن", "أدوات وبرامج", "تطبيقات TV"];
+            
+            sections.forEach(sec => {
+                // الفلترة: هنا نعرض التطبيقات المقبولة فقط في المتجر
+                const apps = data.filter(a => a["القسم"] === sec && (a["الحالة"] === "مقبول" || !a["الحالة"]));
+                
+                if(apps.length > 0) {
+                    let html = `<div class="section-header"><h3>${sec}</h3><span>عرض الكل</span></div><div class="app-row">`;
+                    apps.forEach(app => {
+                        html += `
+                            <div class="app-card" onclick='openApp(${JSON.stringify(app)})'>
+                                <img src="${fixUrl(app["أيقونة التطبيق"])}" class="app-img">
+                                <div class="app-name">${app["اسم التطبيق"]}</div>
+                                <div class="app-info">${app["المطور"]}</div>
+                                <button class="install-btn" onclick="event.stopPropagation(); window.open('${app["رابط التحميل"]}', '_blank')">تثبيت</button>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                    content.innerHTML += html;
+                }
+            });
+        }
+
+        function openApp(app) {
+            document.getElementById('modalName').innerText = app["اسم التطبيق"];
+            document.getElementById('modalDev').innerText = `المطور: ${app["المطور"]} | الإصدار: ${app["الإصدار"]}`;
+            document.getElementById('modalDesc').innerText = app["الوصف"];
+            document.getElementById('modalIcon').src = fixUrl(app["أيقونة التطبيق"]);
+            document.getElementById('modalDownload').onclick = () => window.open(app["رابط التحميل"], "_blank");
+            
+            const screens = document.getElementById('modalScreens');
+            screens.innerHTML = "";
+            if(app["صور التطبيق"]) {
+                app["صور التطبيق"].split("||").forEach(img => {
+                    screens.innerHTML += `<img src="${fixUrl(img)}">`;
+                });
+            }
+            document.getElementById('appModal').style.display = 'flex';
+        }
+
+        function closeModal(e) { document.getElementById('appModal').style.display = 'none'; }
+
+        async function handleUpload() {
+            const btn = document.getElementById('uploadBtn');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const progressStatus = document.getElementById('progressStatus');
+            
+            if(!document.getElementById('appName').value || !document.getElementById('iconFile').files[0] || !document.getElementById('appFile').files[0]) {
+                showToast("⚠️ يرجى تعبئة الحقول الأساسية (الاسم، الأيقونة، الملف)");
+                return;
+            }
+
+            btn.innerText = "جاري التجهيز..."; 
+            btn.disabled = true;
+            progressContainer.style.display = 'block';
+            progressBar.style.width = '5%';
+            progressText.innerText = '5%';
+
+            const reader = (file) => new Promise((res) => {
+                const r = new FileReader(); 
+                r.onload = () => res({fileName: file.name, mimeType: file.type, base64: r.result.split(',')[1]});
+                r.readAsDataURL(file);
+            });
+
+            try {
+                progressStatus.innerText = "جاري قراءة الملفات...";
+                progressBar.style.width = '15%'; progressText.innerText = '15%';
+                
+                const icon = await reader(document.getElementById('iconFile').files[0]);
+                const apk = await reader(document.getElementById('appFile').files[0]);
+                const screens = [];
+                const screenFiles = document.getElementById('screenshotFiles').files;
+                for(let f of screenFiles) screens.push(await reader(f));
+
+                const appNameVal = document.getElementById('appName').value;
+                const appDescVal = document.getElementById('appDesc').value;
+                const appVerVal = document.getElementById('appVersion').value;
+                const appCatVal = document.getElementById('appCategory').value;
+                const appDevVal = document.getElementById('appDev').value || "M A K";
+
+                const payload = {
+                    action: "upload",
+                    appName: appNameVal, "اسم التطبيق": appNameVal,
+                    description: appDescVal, "الوصف": appDescVal,
+                    version: appVerVal, "الإصدار": appVerVal,
+                    category: appCatVal, "القسم": appCatVal,
+                    developer: appDevVal, "المطور": appDevVal,
+                    iconFile: icon,
+                    appFile: apk,
+                    screenshots: screens
+                };
+
+                progressStatus.innerText = "جاري الرفع للخادم (برجاء الانتظار)...";
+                btn.innerText = "جاري الرفع...";
+                
+                let progressValue = 20;
+                let uploadInterval = setInterval(() => {
+                    progressValue += Math.random() * 5;
+                    if(progressValue > 95) progressValue = 95; 
+                    progressBar.style.width = progressValue + '%';
+                    progressText.innerText = Math.round(progressValue) + '%';
+                }, 800);
+
+                await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+                
+                clearInterval(uploadInterval);
+                progressBar.style.width = '100%';
+                progressText.innerText = '100%';
+                progressStatus.innerText = "تم النشر بنجاح!";
+                
+                sessionStorage.removeItem('mak_store_data');
+                loadStore(); 
+
+                setTimeout(() => {
+                    showToast("✅ تم الرفع بانتظار موافقتك عبر تليجرام!");
+                    document.getElementById('appForm').reset();
+                    progressContainer.style.display = 'none';
+                    progressBar.style.width = '0%';
+                    btn.innerText = "نشر التطبيق الآن"; 
+                    btn.disabled = false;
+                }, 1500);
+
+            } catch(e) { 
+                showToast("❌ خطأ أثناء الرفع، تأكد من الاتصال."); 
+                progressContainer.style.display = 'none';
+                btn.innerText = "نشر التطبيق الآن"; 
+                btn.disabled = false;
+            }
+        }
+
+        function searchApps() {
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allData.filter(a => a["اسم التطبيق"].toLowerCase().includes(term) && (a["الحالة"] === "مقبول" || !a["الحالة"]));
+            renderStore(filtered);
+        }
+
+        window.onload = loadStore;
+    </script>
+</body>
+</html>
